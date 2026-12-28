@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: java-maven-app
-          image: tseyan/my-jm-app:1.1.3-12
+          image: tseyan/my-jm-app:$IMAGE_NAME
           imagePullPolicy: Always
           ports:
+
             - containerPort: 8080
