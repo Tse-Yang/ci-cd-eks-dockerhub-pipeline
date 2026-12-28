@@ -24,7 +24,6 @@ pipeline {
                 script {
                     echo "Building the application..."
                     sh 'mvn clean package'
-
                 }
             }
         }
@@ -46,13 +45,20 @@ pipeline {
         }
 
         stage("deploy") {
+            environment {
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins_aws_secret_access_key')
+                AWS_ACCESS_KEY_ID = credentials('jenkins_aws_access_key_id')
+                AWS_REGION = 'eu-central-2'
+                AWS_DEFAULT_REGION = 'eu-central-2'
+            }
             steps {
                 script {
-                    echo "Deploy the application..."
-
+                    echo "Deploying the Docker image..."
+                    sh 'kubectl create deployment nginx-deployment --image=nginx'
                 }
             }
         }
+        
         stage("commit version update") {
             steps {
                 script {
@@ -61,9 +67,9 @@ pipeline {
                         usernameVariable: "USER",
                         passwordVariable: "PASS"
                     )]) { 
-                        sh 'git remote set-url origin "https://$USER:$PASS@gitlab.com/Tseyang/jenkins-cd-eks-deploy.git"'
+                        sh 'git remote set-url origin "https://$USER:$PASS@gitlab.com/Tseyang/ci-cd-eks-dockerhub-pipeline.git"'
                         sh 'git add .'
-                        sh 'git commit -m "ci:jenkins jobs"'
+                        sh 'git commit -m "ci:version bump"'
                         sh 'git push origin HEAD:jenkins-jobs'
                     }
                 }
