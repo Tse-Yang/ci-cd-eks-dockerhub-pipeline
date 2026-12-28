@@ -50,11 +50,13 @@ pipeline {
                 AWS_ACCESS_KEY_ID = credentials('jenkins_aws_access_key_id')
                 AWS_REGION = 'eu-central-2'
                 AWS_DEFAULT_REGION = 'eu-central-2'
+                APP_NAME = 'java-maven-app'
             }
             steps {
                 script {
                     echo "Deploying the Docker image..."
-                    sh 'kubectl create deployment nginx-deployment --image=nginx'
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
                 }
             }
         }
